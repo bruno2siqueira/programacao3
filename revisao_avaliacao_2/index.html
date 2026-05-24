@@ -1,0 +1,497 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .container { padding: 1.5rem 0; max-width: 680px; }
+  .header { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+  .header h1 { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .header p { font-size: 13px; color: var(--color-text-secondary); }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 99px; font-weight: 500; }
+  .badge-blue { background: #E6F1FB; color: #0C447C; }
+  .badge-teal { background: #E1F5EE; color: #085041; }
+  .badge-amber { background: #FAEEDA; color: #633806; }
+  .badge-red { background: #FCEBEB; color: #791F1F; }
+  @media (prefers-color-scheme: dark) {
+    .badge-blue { background: #0C447C; color: #B5D4F4; }
+    .badge-teal { background: #085041; color: #9FE1CB; }
+    .badge-amber { background: #633806; color: #FAC775; }
+    .badge-red { background: #791F1F; color: #F7C1C1; }
+  }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); letter-spacing: 0.05em; text-transform: uppercase; margin: 1.5rem 0 0.75rem; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .exercise { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 12px; overflow: hidden; }
+  .ex-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; user-select: none; }
+  .ex-header:hover { background: var(--color-background-secondary); }
+  .ex-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .num-blue { background: #E6F1FB; color: #0C447C; }
+  .num-teal { background: #E1F5EE; color: #085041; }
+  .num-amber { background: #FAEEDA; color: #633806; }
+  .num-red { background: #FCEBEB; color: #791F1F; }
+  @media (prefers-color-scheme: dark) {
+    .num-blue { background: #0C447C; color: #B5D4F4; }
+    .num-teal { background: #085041; color: #9FE1CB; }
+    .num-amber { background: #633806; color: #FAC775; }
+    .num-red { background: #791F1F; color: #F7C1C1; }
+  }
+  .ex-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+  .ex-tag { font-size: 11px; padding: 2px 8px; border-radius: 99px; }
+  .chevron { font-size: 14px; color: var(--color-text-tertiary); transition: transform 0.2s; }
+  .ex-body { display: none; padding: 0 16px 16px; border-top: 0.5px solid var(--color-border-tertiary); }
+  .ex-body.open { display: block; }
+  .ex-body p { font-size: 14px; color: var(--color-text-primary); line-height: 1.6; margin-top: 12px; }
+  pre { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; overflow-x: auto; margin: 10px 0; color: var(--color-text-primary); white-space: pre; }
+  .hint-box { background: var(--color-background-secondary); border-left: 3px solid #378ADD; border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 10px 14px; margin-top: 10px; }
+  .hint-box.warn { border-left-color: #BA7517; }
+  .hint-box.err { border-left-color: #E24B4A; }
+  .hint-box p { font-size: 13px; color: var(--color-text-secondary); margin: 0; line-height: 1.5; }
+  .hint-box strong { color: var(--color-text-primary); font-weight: 500; }
+  .hint-label { font-size: 11px; font-weight: 500; color: #185FA5; text-transform: uppercase; margin-bottom: 4px; }
+  .hint-label.warn { color: #854F0B; }
+  .hint-label.err { color: #A32D2D; }
+  .task-list { margin-top: 10px; padding-left: 0; list-style: none; }
+  .task-list li { font-size: 14px; color: var(--color-text-primary); line-height: 1.6; padding: 4px 0; padding-left: 18px; position: relative; }
+  .task-list li::before { content: "→"; position: absolute; left: 0; color: var(--color-text-tertiary); }
+  .progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 99px; margin: 1rem 0 0; overflow: hidden; }
+  .progress-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.4s ease; }
+  .progress-label { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+  .checkbox { width: 16px; height: 16px; border: 0.5px solid var(--color-border-secondary); border-radius: 4px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .checkbox.checked { background: #1D9E75; border-color: #1D9E75; }
+  .checkbox.checked::after { content: "✓"; color: white; font-size: 10px; }
+</style>
+
+<div class="container">
+  <div class="header">
+    <h1>Lista de exercícios — PHP orientado a objetos</h1>
+    <p>Curso técnico em informática &nbsp;·&nbsp; 2 horas de aula &nbsp;·&nbsp; Professor ausente</p>
+    <div class="badges">
+      <span class="badge badge-blue">Classes e objetos</span>
+      <span class="badge badge-teal">Encapsulamento</span>
+      <span class="badge badge-amber">Construtores · get/set</span>
+      <span class="badge badge-red">4 questões: encontre o erro</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+    <p class="progress-label" id="prog-label">0 de 15 concluídos</p>
+  </div>
+
+  <div class="section-title">Parte 1 — teoria: encapsulamento (3 questões)</div>
+
+  <div class="exercise" id="ex1">
+    <div class="ex-header" onclick="toggle('ex1')">
+      <div class="ex-num num-teal">1</div>
+      <div class="ex-title">O que é encapsulamento?</div>
+      <span class="badge badge-teal ex-tag">Teoria</span>
+      <div class="checkbox" id="chk1" onclick="event.stopPropagation(); check('chk1')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv1" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body1">
+      <p>Responda com suas próprias palavras:</p>
+      <ul class="task-list">
+        <li>O que significa encapsular dados em uma classe?</li>
+        <li>Qual é a diferença entre um atributo <code>public</code>, <code>protected</code> e <code>private</code>?</li>
+        <li>Por que não é boa prática deixar todos os atributos como <code>public</code>?</li>
+      </ul>
+      <div class="hint-box">
+        <div class="hint-label">Dica</div>
+        <p>Pense em encapsulamento como uma <strong>cápsula protetora</strong>: os dados ficam dentro da classe e só são acessados por métodos controlados. <code>private</code> = só a própria classe acessa; <code>protected</code> = a classe e suas filhas; <code>public</code> = qualquer lugar do código.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex2">
+    <div class="ex-header" onclick="toggle('ex2')">
+      <div class="ex-num num-teal">2</div>
+      <div class="ex-title">Para que servem os métodos get e set?</div>
+      <span class="badge badge-teal ex-tag">Teoria</span>
+      <div class="checkbox" id="chk2" onclick="event.stopPropagation(); check('chk2')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv2" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body2">
+      <p>Responda:</p>
+      <ul class="task-list">
+        <li>Por que usamos <code>getAtributo()</code> ao invés de acessar <code>$objeto->atributo</code> diretamente?</li>
+        <li>O que um método <code>set</code> pode fazer além de simplesmente atribuir um valor?</li>
+        <li>Dê um exemplo prático de validação dentro de um <code>set</code>.</li>
+      </ul>
+      <div class="hint-box">
+        <div class="hint-label">Dica</div>
+        <p>Um <code>setIdade($valor)</code> pode verificar se <code>$valor > 0</code> antes de salvar. Isso protege o objeto de receber dados inválidos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex3">
+    <div class="ex-header" onclick="toggle('ex3')">
+      <div class="ex-num num-teal">3</div>
+      <div class="ex-title">Verdadeiro ou falso — encapsulamento</div>
+      <span class="badge badge-teal ex-tag">Teoria</span>
+      <div class="checkbox" id="chk3" onclick="event.stopPropagation(); check('chk3')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv3" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body3">
+      <p>Classifique cada afirmação como verdadeiro (V) ou falso (F) e justifique:</p>
+      <ul class="task-list">
+        <li>"Um atributo <code>private</code> pode ser lido diretamente fora da classe."</li>
+        <li>"Getters e setters só fazem sentido quando os atributos são <code>private</code>."</li>
+        <li>"Encapsulamento aumenta a segurança e a manutenção do código."</li>
+        <li>"É possível ter um getter sem ter um setter para o mesmo atributo."</li>
+      </ul>
+      <div class="hint-box">
+        <div class="hint-label">Dica</div>
+        <p>Lembre-se: atributos <code>private</code> só são acessíveis dentro da própria classe. Fora dela, qualquer acesso direto gera erro fatal.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Parte 2 — encontre o erro (4 questões)</div>
+
+  <div class="exercise" id="ex4">
+    <div class="ex-header" onclick="toggle('ex4')">
+      <div class="ex-num num-red">4</div>
+      <div class="ex-title">Erro: acesso a atributo privado</div>
+      <span class="badge badge-red ex-tag">Encontre o erro</span>
+      <div class="checkbox" id="chk4" onclick="event.stopPropagation(); check('chk4')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv4" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body4">
+      <p>O código abaixo tem um erro. Identifique, explique e corrija:</p>
+<pre>&lt;?php
+class Produto {
+    private $nome;
+    private $preco;
+
+    public function __construct($nome, $preco) {
+        $this->nome = $nome;
+        $this->preco = $preco;
+    }
+}
+
+$p = new Produto("Teclado", 150.00);
+echo $p->nome; // linha com erro
+?&gt;</pre>
+      <div class="hint-box err">
+        <div class="hint-label err">Dica</div>
+        <p>O atributo <code>$nome</code> é <code>private</code>. Acesso direto fora da classe é proibido. Crie um método <code>getNome()</code> e chame <code>$p->getNome()</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex5">
+    <div class="ex-header" onclick="toggle('ex5')">
+      <div class="ex-num num-red">5</div>
+      <div class="ex-title">Erro: construtor com parâmetro errado</div>
+      <span class="badge badge-red ex-tag">Encontre o erro</span>
+      <div class="checkbox" id="chk5" onclick="event.stopPropagation(); check('chk5')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv5" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body5">
+      <p>O código abaixo tem um erro. Identifique, explique e corrija:</p>
+<pre>&lt;?php
+class Aluno {
+    private $nome;
+    private $nota;
+
+    public function __construct($nome, $nota) {
+        $this->nome = $nome;
+        $this->nota = $nota;
+    }
+
+    public function exibir() {
+        echo "Aluno: " . $nome . " - Nota: " . $nota;
+    }
+}
+
+$a = new Aluno("Carlos", 8.5);
+$a->exibir();
+?&gt;</pre>
+      <div class="hint-box err">
+        <div class="hint-label err">Dica</div>
+        <p>Dentro dos métodos da classe, os atributos devem ser acessados com <code>$this->nome</code>, não simplesmente <code>$nome</code> (que seria uma variável local inexistente).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex6">
+    <div class="ex-header" onclick="toggle('ex6')">
+      <div class="ex-num num-red">6</div>
+      <div class="ex-title">Erro: setter sem retorno de validação</div>
+      <span class="badge badge-red ex-tag">Encontre o erro</span>
+      <div class="checkbox" id="chk6" onclick="event.stopPropagation(); check('chk6')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv6" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body6">
+      <p>O código abaixo tem um problema lógico. Identifique e corrija:</p>
+<pre>&lt;?php
+class Pessoa {
+    private $idade;
+
+    public function setIdade($idade) {
+        if ($idade &lt; 0) {
+            echo "Idade inválida!";
+        }
+        $this->idade = $idade;
+    }
+
+    public function getIdade() {
+        return $this->idade;
+    }
+}
+
+$p = new Pessoa();
+$p->setIdade(-5);
+echo $p->getIdade(); // imprime -5
+?&gt;</pre>
+      <div class="hint-box err">
+        <div class="hint-label err">Dica</div>
+        <p>O <code>if</code> avisa o erro mas não impede a atribuição. Use <code>return</code> após a mensagem de erro, ou coloque a atribuição dentro de um <code>else</code>, para que valores inválidos não sejam salvos.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex7">
+    <div class="ex-header" onclick="toggle('ex7')">
+      <div class="ex-num num-red">7</div>
+      <div class="ex-title">Erro: instanciação sem <code>new</code></div>
+      <span class="badge badge-red ex-tag">Encontre o erro</span>
+      <div class="checkbox" id="chk7" onclick="event.stopPropagation(); check('chk7')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv7" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body7">
+      <p>O código abaixo tem um erro de sintaxe. Identifique, explique e corrija:</p>
+<pre>&lt;?php
+class Carro {
+    private $modelo;
+
+    public function __construct($modelo) {
+        $this->modelo = $modelo;
+    }
+
+    public function getModelo() {
+        return $this->modelo;
+    }
+}
+
+$c = Carro("Fusca"); // linha com erro
+echo $c->getModelo();
+?&gt;</pre>
+      <div class="hint-box err">
+        <div class="hint-label err">Dica</div>
+        <p>Para criar um objeto em PHP, é obrigatório usar a palavra-chave <code>new</code>: <code>$c = new Carro("Fusca");</code>. Sem ela, o PHP trata <code>Carro()</code> como uma chamada de função inexistente.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Parte 3 — prática: criação de classes (8 questões)</div>
+
+  <div class="exercise" id="ex8">
+    <div class="ex-header" onclick="toggle('ex8')">
+      <div class="ex-num num-blue">8</div>
+      <div class="ex-title">Classe <code>Livro</code></div>
+      <span class="badge badge-blue ex-tag">Prático</span>
+      <div class="checkbox" id="chk8" onclick="event.stopPropagation(); check('chk8')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv8" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body8">
+      <p>Crie a classe <code>Livro</code> com os seguintes requisitos:</p>
+      <ul class="task-list">
+        <li>Atributos privados: <code>$titulo</code>, <code>$autor</code>, <code>$paginas</code></li>
+        <li>Construtor que recebe os três valores</li>
+        <li>Getters e setters para todos os atributos</li>
+        <li>Método <code>exibir()</code> que imprime todas as informações</li>
+        <li>Instancie dois livros diferentes e chame <code>exibir()</code> em ambos</li>
+      </ul>
+      <div class="hint-box">
+        <div class="hint-label">Dica</div>
+        <p>Estrutura básica: <code>class Livro { private $titulo; public function __construct($t,$a,$p){ ... } }</code>. O método <code>exibir()</code> usa <code>echo</code> com os getters.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex9">
+    <div class="ex-header" onclick="toggle('ex9')">
+      <div class="ex-num num-blue">9</div>
+      <div class="ex-title">Classe <code>ContaBancaria</code></div>
+      <span class="badge badge-blue ex-tag">Prático</span>
+      <div class="checkbox" id="chk9" onclick="event.stopPropagation(); check('chk9')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv9" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body9">
+      <p>Crie a classe <code>ContaBancaria</code>:</p>
+      <ul class="task-list">
+        <li>Atributos privados: <code>$titular</code>, <code>$saldo</code></li>
+        <li>Construtor que recebe <code>$titular</code> e inicia <code>$saldo</code> com 0</li>
+        <li>Método <code>depositar($valor)</code> — soma ao saldo (validar: valor deve ser positivo)</li>
+        <li>Método <code>sacar($valor)</code> — subtrai do saldo (validar: saldo suficiente)</li>
+        <li>Getter para <code>$saldo</code> e <code>$titular</code></li>
+        <li>Teste: crie uma conta, deposite R$500, saque R$200, exiba o saldo final</li>
+      </ul>
+      <div class="hint-box">
+        <div class="hint-label">Dica</div>
+        <p>No método <code>sacar</code>, use: <code>if ($valor > $this->saldo) { echo "Saldo insuficiente"; return; }</code> antes de subtrair.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex10">
+    <div class="ex-header" onclick="toggle('ex10')">
+      <div class="ex-num num-blue">10</div>
+      <div class="ex-title">Classe <code>Aluno</code> com média</div>
+      <span class="badge badge-blue ex-tag">Prático</span>
+      <div class="checkbox" id="chk10" onclick="event.stopPropagation(); check('chk10')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv10" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body10">
+      <p>Crie a classe <code>Aluno</code>:</p>
+      <ul class="task-list">
+        <li>Atributos privados: <code>$nome</code>, <code>$nota1</code>, <code>$nota2</code></li>
+        <li>Construtor recebe os três valores</li>
+        <li>Getters e setters para todos (notas devem ser entre 0 e 10)</li>
+        <li>Método <code>calcularMedia()</code> que retorna a média das duas notas</li>
+        <li>Método <code>situacao()</code> que imprime "Aprovado" (média ≥ 5) ou "Reprovado"</li>
+      </ul>
+      <div class="hint-box">
+        <div class="hint-label">Dica</div>
+        <p><code>calcularMedia()</code> retorna <code>($this->nota1 + $this->nota2) / 2</code>. Em <code>situacao()</code>, chame <code>$this->calcularMedia()</code> para evitar repetir o cálculo.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex11">
+    <div class="ex-header" onclick="toggle('ex11')">
+      <div class="ex-num num-blue">11</div>
+      <div class="ex-title">Classe <code>Retangulo</code></div>
+      <span class="badge badge-blue ex-tag">Prático</span>
+      <div class="checkbox" id="chk11" onclick="event.stopPropagation(); check('chk11')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv11" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body11">
+      <p>Crie a classe <code>Retangulo</code>:</p>
+      <ul class="task-list">
+        <li>Atributos privados: <code>$largura</code> e <code>$altura</code></li>
+        <li>Construtor recebe os dois valores (validar: devem ser positivos)</li>
+        <li>Getters e setters para ambos</li>
+        <li>Método <code>calcularArea()</code> que retorna largura × altura</li>
+        <li>Método <code>calcularPerimetro()</code> que retorna 2 × (largura + altura)</li>
+        <li>Crie dois retângulos e compare qual tem maior área</li>
+      </ul>
+      <div class="hint-box">
+        <div class="hint-label">Dica</div>
+        <p>Para comparar: <code>if ($r1->calcularArea() > $r2->calcularArea()) { ... }</code>. Os métodos são chamados no objeto com <code>-></code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex12">
+    <div class="ex-header" onclick="toggle('ex12')">
+      <div class="ex-num num-amber">12</div>
+      <div class="ex-title">Classe <code>Funcionario</code> com salário</div>
+      <span class="badge badge-amber ex-tag">Intermediário</span>
+      <div class="checkbox" id="chk12" onclick="event.stopPropagation(); check('chk12')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv12" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body12">
+      <p>Crie a classe <code>Funcionario</code>:</p>
+      <ul class="task-list">
+        <li>Atributos privados: <code>$nome</code>, <code>$cargo</code>, <code>$salario</code></li>
+        <li>Construtor recebe os três valores</li>
+        <li>Getters para todos os atributos</li>
+        <li>Método <code>aumentarSalario($percentual)</code> que aplica o aumento</li>
+        <li>Método <code>exibir()</code> que mostra nome, cargo e salário formatado</li>
+        <li>Teste: crie um funcionário, aplique 15% de aumento e exiba antes e depois</li>
+      </ul>
+      <div class="hint-box warn">
+        <div class="hint-label warn">Dica</div>
+        <p>Fórmula do aumento: <code>$this->salario = $this->salario * (1 + $percentual / 100);</code>. Para formatar moeda: <code>number_format($this->salario, 2, ',', '.')</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex13">
+    <div class="ex-header" onclick="toggle('ex13')">
+      <div class="ex-num num-amber">13</div>
+      <div class="ex-title">Classe <code>Temperatura</code> com conversão</div>
+      <span class="badge badge-amber ex-tag">Intermediário</span>
+      <div class="checkbox" id="chk13" onclick="event.stopPropagation(); check('chk13')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv13" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body13">
+      <p>Crie a classe <code>Temperatura</code>:</p>
+      <ul class="task-list">
+        <li>Atributo privado: <code>$celsius</code></li>
+        <li>Construtor recebe o valor em Celsius</li>
+        <li>Getter e setter para <code>$celsius</code></li>
+        <li>Método <code>paraFahrenheit()</code> — fórmula: <code>(C × 9/5) + 32</code></li>
+        <li>Método <code>paraKelvin()</code> — fórmula: <code>C + 273.15</code></li>
+        <li>Exiba as três unidades para os valores: 0°C, 100°C e 37°C</li>
+      </ul>
+      <div class="hint-box warn">
+        <div class="hint-label warn">Dica</div>
+        <p>Os métodos de conversão apenas <strong>retornam</strong> o valor calculado — eles não alteram <code>$celsius</code>. Use <code>return ($this->celsius * 9/5) + 32;</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex14">
+    <div class="ex-header" onclick="toggle('ex14')">
+      <div class="ex-num num-amber">14</div>
+      <div class="ex-title">Classe <code>Estoque</code> com array de produtos</div>
+      <span class="badge badge-amber ex-tag">Intermediário</span>
+      <div class="checkbox" id="chk14" onclick="event.stopPropagation(); check('chk14')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv14" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body14">
+      <p>Crie a classe <code>Estoque</code>:</p>
+      <ul class="task-list">
+        <li>Atributo privado: <code>$produtos</code> (array, inicia vazio)</li>
+        <li>Método <code>adicionarProduto($nome, $quantidade)</code> que insere no array</li>
+        <li>Método <code>listarProdutos()</code> que exibe todos com um <code>foreach</code></li>
+        <li>Método <code>totalItens()</code> que retorna a soma de todas as quantidades</li>
+        <li>Adicione 3 produtos e exiba o estoque completo com o total</li>
+      </ul>
+      <div class="hint-box warn">
+        <div class="hint-label warn">Dica</div>
+        <p>Para adicionar: <code>$this->produtos[] = ['nome' => $nome, 'qtd' => $quantidade];</code>. No <code>foreach</code>: <code>foreach($this->produtos as $p) { echo $p['nome'] . ": " . $p['qtd']; }</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exercise" id="ex15">
+    <div class="ex-header" onclick="toggle('ex15')">
+      <div class="ex-num num-amber">15</div>
+      <div class="ex-title">Classe <code>Agenda</code> de contatos</div>
+      <span class="badge badge-amber ex-tag">Desafio</span>
+      <div class="checkbox" id="chk15" onclick="event.stopPropagation(); check('chk15')"></div>
+      <i class="ti ti-chevron-down chevron" id="chv15" aria-hidden="true"></i>
+    </div>
+    <div class="ex-body" id="body15">
+      <p>Una dois conceitos: use a classe <code>Contato</code> dentro de <code>Agenda</code>.</p>
+      <ul class="task-list">
+        <li>Classe <code>Contato</code>: atributos privados <code>$nome</code> e <code>$telefone</code>, construtor e getters</li>
+        <li>Classe <code>Agenda</code>: atributo privado <code>$contatos</code> (array de objetos <code>Contato</code>)</li>
+        <li>Método <code>adicionarContato($nome, $telefone)</code> que cria um <code>new Contato</code> e insere no array</li>
+        <li>Método <code>listar()</code> que percorre o array e exibe cada contato</li>
+        <li>Adicione 3 contatos e liste a agenda</li>
+      </ul>
+      <div class="hint-box warn">
+        <div class="hint-label warn">Dica — desafio</div>
+        <p>Em <code>adicionarContato</code>: <code>$c = new Contato($nome, $telefone); $this->contatos[] = $c;</code>. Em <code>listar</code>: acesse com <code>$c->getNome()</code> e <code>$c->getTelefone()</code>.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(id) {
+    const body = document.getElementById('body' + id.replace('ex',''));
+    const chv = document.getElementById('chv' + id.replace('ex',''));
+    body.classList.toggle('open');
+    chv.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+  }
+  function check(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('checked');
+    const total = document.querySelectorAll('.checkbox.checked').length;
+    document.getElementById('prog').style.width = (total/15*100) + '%';
+    document.getElementById('prog-label').textContent = total + ' de 15 concluídos';
+  }
+</script>
